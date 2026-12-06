@@ -3,17 +3,19 @@
 Writes one text to entry.txt in the output directory: a compact,
 repeatable formula for AI animation video that holds one character,
 one sound and one look across three scenes. The formula locks Milo
-the orange cat with a character sheet, a verbatim character string
-and a fixed seed, carries a reference image into every scene, chains
-each scene's last frame into the next scene's first frame, keeps one
-voice and one piano motif across the story, and changes only the
-action and light between scenes, so another creator can rerun it
-tomorrow and get the same cat, the same rain and the same glow.
+the orange cat with a four-view character sheet, a verbatim
+character string and a fixed seed, carries the sheet into a Kling
+Element and every scene, chains each scene's end frame into the
+next scene's start frame, keeps one voice, named sound effects and
+one piano motif across the story, checks colour against a fixed
+palette, and changes only the action, light and camera between
+scenes, so another creator can rerun it tomorrow and get the same
+cat, the same rain and the same glow.
 """
 
 import os
 
-FORMULA = "LOCK ONCE: Milo turnaround sheet (front/side/back); best still=REF.png. CHAR (verbatim): 'Milo, small orange tabby, big green eyes, blue knitted scarf'. Seed 421337.\nTEMPLATE: '[CHAR], [ACTION], gentle rain, [LIGHT], Pixar-style 3D, soft warm lighting, 9:16 1080x1920, 24fps, slow dolly, smooth motion, no text' +REF.png.\nCHAIN: Midjourney sheet > Runway Gen-4 References=REF.png, motion 3/10; S1 last frame=S2 first, S2 last=S3 first. Drift in scarf/eyes: reject, rerun same seed, ref weight up.\nSOUND: ElevenLabs 'MiloWarm' (stability 60, similarity 85): same voice every meow, one per character. SFX: rain_soft_loop, sparkle_chime. Music: Suno 'LanternTheme' gentle piano 72 BPM, same prompt, -14 LUFS.\nS1 'walks alone, lantern unlit' / 'grey-blue dusk'. S2 'lantern lights warm gold, rain to sparkles' / 'gold glow on wet fur'. S3 'shares light with friends under one big umbrella' / 'warm pool of light'.\nCARRY-OVER: REF+seed+CHAR+voice+SFX+motif+style identical S1-S3; only ACTION+LIGHT change."
+FORMULA = "CHAR SHEET front/3-4/side/back. CHAR verbatim 'Milo,small orange tabby,big green eyes,blue knitted scarf knot-left'.\nTEMPLATE: '[CHAR],[ACTION],gentle rain,[LIGHT],[CAM],Pixar-style 3D,warm light 3200K,palette #FF8C42/#2E5EAA/#FFD166,9:16 1080x1920,24fps,5s,motion 3/10' +ref MJ --cref --cw 100 --seed 421337 --no text,limbs,face change.\nCHAIN: MJ>Kling 3.0 Element ID=sheet,Start/End,end=start; 1 action; export BT.709,-14 LUFS.\nSOUND: ElevenLabs MiloWarm (stab .60,sim .85), same ID,meow -12dB,1 voice each. SFX rain_loop -18dB,sparkle_chime. Suno LanternTheme piano 72BPM C-maj 8-bar,reuse file.\nS1 walk alone,lantern unlit/grey-blue/dolly-in,rain,meow,end nose-lantern. S2 lantern lights warm gold,rain>sparkles/gold/close-up,chime+swell,to umbrella. S3 shares light,friends+refs,silent,big umbrella/warm pool/medium,piano full.\nQC green eyes,knot-left,4 paws,lantern,palette,no text/flicker; fail=rerun 1 variable. Carry Element/seed/CHAR/voice/SFX/motif/settings.json; vary ACTION+LIGHT+CAM"
 
 
 def main() -> None:
